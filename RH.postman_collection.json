@@ -1,0 +1,175 @@
+{
+  "info": {
+    "name": "RH",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Creer offre (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/offres",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\": \"Developpeur Java\", \"description\": \"CDI\"}"
+        }
+      }
+    },
+    {
+      "name": "2. Lister offres (200)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/recrutement/api/offres",
+        "header": []
+      }
+    },
+    {
+      "name": "3. Modifier offre (200)",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8081/recrutement/api/offres/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\": \"Developpeur Java\", \"description\": \"CDD\"}"
+        }
+      }
+    },
+    {
+      "name": "4. Offre inexistante (404)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/recrutement/api/offres/999",
+        "header": []
+      }
+    },
+    {
+      "name": "5. Offre sans titre (400)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/offres",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\": \"x\"}"
+        }
+      }
+    },
+    {
+      "name": "6. Postuler (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/candidatures",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"offreId\": 1, \"nom\": \"Sarra Ali\", \"email\": \"sarra@mail.tn\"}"
+        }
+      }
+    },
+    {
+      "name": "7. Embauche sans entretien (400)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/candidatures/1/embauche",
+        "header": []
+      }
+    },
+    {
+      "name": "8. Entretien (200)",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8081/recrutement/api/candidatures/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"statut\": \"ENTRETIEN\", \"noteEntretien\": 15}"
+        }
+      }
+    },
+    {
+      "name": "9. Embauche (200)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/candidatures/1/embauche",
+        "header": []
+      }
+    },
+    {
+      "name": "10. Lister employes (200)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8081/integration/api/employes",
+        "header": []
+      }
+    },
+    {
+      "name": "11. Acces et materiel (200)",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8081/integration/api/employes/1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"compte\": true, \"acces\": true, \"materiel\": true}"
+        }
+      }
+    },
+    {
+      "name": "12. Creer offre a supprimer (201)",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8081/recrutement/api/offres",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titre\": \"Temporaire\"}"
+        }
+      }
+    },
+    {
+      "name": "13. Supprimer offre (200)",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8081/recrutement/api/offres/2",
+        "header": []
+      }
+    }
+  ]
+}

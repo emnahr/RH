@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS recrutement_db;
+CREATE DATABASE IF NOT EXISTS integration_db;
+CREATE DATABASE IF NOT EXISTS personnel_db;
+USE personnel_db;
+CREATE TABLE IF NOT EXISTS dossier (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  candidature_id INT NOT NULL UNIQUE,
+  nom VARCHAR(100),
+  email VARCHAR(100),
+  poste VARCHAR(100)
+);
