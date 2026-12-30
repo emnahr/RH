@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recrutement et intégration</title>
+<style>
+  :root { --fond:#eef2f1; --carte:#fff; --texte:#14282b; --bord:#c5d3d1; --action:#0b6b63; }
+  body { margin:0 auto; max-width:900px; padding:24px; background:var(--fond); color:var(--texte); font:16px/1.5 "Segoe UI", sans-serif; }
+  section { background:var(--carte); border:1px solid var(--bord); border-radius:6px; padding:16px; margin-bottom:20px; }
+  h1, h2 { margin:0 0 12px; }
+  input, select, button { font:inherit; padding:6px 8px; margin:2px; border:1px solid var(--bord); border-radius:4px; }
+  button { background:var(--action); border-color:var(--action); color:#fff; cursor:pointer; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  th, td { text-align:left; padding:6px; border-bottom:1px solid var(--bord); }
+  #message { min-height:24px; font-weight:600; }
+  .large { overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>Recrutement et intégration</h1>
+<p id="message" role="status"></p>
+
+<section>
+  <h2>Offres</h2>
+  <input id="titre" placeholder="Titre du poste">
+  <input id="description" placeholder="Description">
+  <button id="ajouterOffre">Publier l'offre</button>
+</section>
+
+<section>
+  <h2>Nouvelle candidature</h2>
+  <select id="offre" aria-label="Offre"></select>
+  <input id="nom" placeholder="Nom complet">
+  <input id="email" type="email" placeholder="E-mail">
+  <button id="postuler">Enregistrer la candidature</button>
+</section>
+
+<section class="large">
+  <h2>Candidatures</h2>
+  <table><thead><tr><th>Candidat</th><th>Poste</th><th>Statut</th><th>Action</th></tr></thead><tbody id="candidatures"></tbody></table>
+</section>
+
+<section class="large">
+  <h2>Employés à intégrer</h2>
+  <table><thead><tr><th>Matricule</th><th>Nom</th><th>Compte</th><th>Accès</th><th>Matériel</th></tr></thead><tbody id="employes"></tbody></table>
+</section>
+
+<script>
+const R = "/recrutement/api";
+const I = "/integration/api";
+const $ = id => document.getElementById(id);
+
+async function api(url, method = "GET", body) {
+  const options = { method, headers: { Accept: "application/json" } };
+  if (body) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+  const reponse = await fetch(url, options);
+  if (!reponse.ok) {
+    const messages = { 400: "Demande refusée : vérifiez les champs ou le statut.", 404: "Élément introuvable.", 500: "Erreur serveur : vérifiez MySQL, le service SOAP et integration." };
+    throw new Error(messages[reponse.status] || "Erreur " + reponse.status);
+  }
+  const texte = await reponse.text();
+  return texte ? JSON.parse(texte) : null;
+}
+
+// textContent : les saisies ne sont jamais lues comme du HTML
+function cellule(ligne, contenu) {
+  const td = ligne.insertCell();
+  if (contenu instanceof Node) td.appendChild(contenu);
+  else td.textContent = contenu;
+  return td;
+}
+
+function bouton(libelle, action) {
+  const b = document.createElement("button");
+  b.textContent = libelle;
+  b.onclick = () => executer(action);
+  return b;
+}
+
+async function charger() {
+  const offres = await api(R + "/offres");
+  const choix = $("offre").value;
+  $("offre").replaceChildren(...offres.map(o => new Option(o.titre, o.id)));
+  if (choix) $("offre").value = choix;
+  const titres = Object.fromEntries(offres.map(o => [o.id, o.titre]));
+
+  const candidatures = await api(R + "/candidatures");
+  $("candidatures").replaceChildren();
+  for (const c of candidatures) {
+    const ligne = $("candidatures").insertRow();
+    cellule(ligne, c.nom);
+    cellule(ligne, titres[c.offreId] || "");
+    cellule(ligne, c.statut);
+    const actions = cellule(ligne, "");
+    if (c.statut === "RECUE") {
+      actions.appendChild(bouton("Noter l'entretien", async () => {
+        const note = prompt("Note de l'entretien sur 20");
+        if (note === null) return;
+        const valeur = Number(note);
+        if (!Number.isInteger(valeur) || valeur < 0 || valeur > 20) throw new Error("La note doit être un entier de 0 à 20.");
+        await api(R + "/candidatures/" + c.id, "PUT", { statut: "ENTRETIEN", noteEntretien: valeur });
+      }));
+    }
+    if (c.statut === "ENTRETIEN") {
+      actions.appendChild(bouton("Embaucher", () => api(R + "/candidatures/" + c.id + "/embauche", "POST")));
+      actions.appendChild(bouton("Refuser", () => api(R + "/candidatures/" + c.id, "PUT", { statut: "REFUSEE" })));
+    }
+  }
+
+  const employes = await api(I + "/employes");
+  $("employes").replaceChildren();
+  for (const e of employes) {
+    const ligne = $("employes").insertRow();
+    cellule(ligne, e.matricule);
+    cellule(ligne, e.nom);
+    for (const champ of ["compte", "acces", "materiel"]) {
+      const caseACocher = document.createElement("input");
+      caseACocher.type = "checkbox";
+      caseACocher.checked = e[champ];
+      caseACocher.setAttribute("aria-label", champ + " de " + e.nom);
+      caseACocher.onchange = () => {
+        e[champ] = caseACocher.checked;
+        executer(() => api(I + "/employes/" + e.id, "PUT", { compte: e.compte, acces: e.acces, materiel: e.materiel }));
+      };
+      cellule(ligne, caseACocher);
+    }
+  }
+}
+
+async function executer(action) {
+  $("message").textContent = "";
+  try {
+    await action();
+    await charger();
+  } catch (erreur) {
+    $("message").textContent = erreur.message;
+  }
+}
+
+$("ajouterOffre").onclick = () => executer(async () => {
+  await api(R + "/offres", "POST", { titre: $("titre").value, description: $("description").value });
+  $("titre").value = $("description").value = "";
+});
+
+$("postuler").onclick = () => executer(async () => {
+  const nom = $("nom").value.trim(), email = $("email").value.trim();
+  if (!nom || !email || !$("offre").value) throw new Error("Choisissez une offre et remplissez le nom et l'e-mail.");
+  await api(R + "/candidatures", "POST", { offreId: Number($("offre").value), nom, email });
+  $("nom").value = $("email").value = "";
+});
+
+executer(async () => {});
+</script>
+</body>
+</html>
