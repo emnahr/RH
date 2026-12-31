@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intégration des employés</title>
+<style>:root{--accent:#4f46b5}
+:root{--fond:#f3f5f9;--carte:#fff;--texte:#172033;--doux:#5b657a;--bord:#dde2ec;--nuit:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--nuit);color:#fff;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 4vw;border-bottom:4px solid var(--accent)}
+header strong{font-size:18px}nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#c6cde0;text-decoration:none;padding:6px 12px;border-radius:6px}nav a[aria-current]{background:var(--accent);color:#fff}
+main{max-width:1180px;margin:auto;padding:24px 4vw}h1{margin:0;font-size:28px}h2{margin:0 0 12px;font-size:17px}.sous{color:var(--doux);margin:2px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--carte);border:1px solid var(--bord);border-radius:10px;margin-bottom:20px}
+.kpi{padding:16px 20px}.kpi b{display:block;font-size:34px;line-height:1.1;color:var(--accent)}.kpi span{color:var(--doux)}
+.panneau{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:18px;margin-bottom:20px;overflow-x:auto}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+input,select,button{font:inherit;padding:8px 11px;border:1px solid var(--bord);border-radius:6px;background:#fff;color:var(--texte)}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:#fff}button.second{background:#fff;color:var(--texte);border-color:var(--bord)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.ligne{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ligne input,.ligne select{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bord)}th{color:var(--doux);font-weight:600}
+.badge{padding:3px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
+.RECUE{background:#e3edff;color:#1c4b9c}.ENTRETIEN{background:#fff0cc;color:#7a5200}.ACCEPTEE{background:#d9f4e3;color:#12663a}.REFUSEE{background:#fde2e2;color:#98232b}
+.barre{height:8px;background:var(--bord);border-radius:99px;overflow:hidden;min-width:90px}.barre i{display:block;height:100%;background:var(--accent)}
+.stat{margin-bottom:12px}.stat div:first-child{display:flex;justify-content:space-between}
+#message{display:none;background:#fde2e2;color:#98232b;padding:10px 14px;border-radius:6px}#message.on{display:block}.vide{color:var(--doux);text-align:center}
+</style>
+</head>
+<body>
+<header><strong>Gestion RH</strong><nav><a href="http://localhost:8081/recrutement/">Recrutement</a><a href="http://localhost:8081/integration/" aria-current=page>Intégration</a><a href="http://localhost:8889/">Personnel (SOAP)</a></nav></header>
+<main>
+<h1>Intégration des employés</h1><p class="sous">Compte, accès et matériel de chaque nouvel arrivant.</p>
+<p id="message" role="alert"></p>
+<div class="kpis" id="kpis"></div>
+<section class="panneau"><h2>Avancement par tâche</h2><div id="taches"></div></section>
+<section class="panneau"><h2>Employés</h2><div class="ligne"><input id="recherche" type="search" placeholder="Rechercher un employé"><select id="filtre" aria-label="Avancement"><option value="">Tous</option><option value="cours">À terminer</option><option value="pret">Prêts</option></select></div>
+<table><thead><tr><th>Matricule</th><th>Nom</th><th>Poste</th><th>Compte</th><th>Accès</th><th>Matériel</th><th>Avancement</th></tr></thead><tbody id="employes"></tbody></table></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,texte,classe){const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n}
+function ligne(corps,cellules){const tr=corps.insertRow();for(const c of cellules){const td=tr.insertCell();if(c instanceof Node)td.append(c);else td.textContent=c??""}}
+function vide(corps,texte){const td=corps.insertRow().insertCell();td.colSpan=8;td.className="vide";td.textContent=texte}
+function kpis(liste){$("kpis").replaceChildren(...liste.map(([v,l])=>{const d=el("div",null,"kpi");d.append(el("b",v),el("span",l));return d}))}
+function barre(v,total){const b=el("div",null,"barre"),i=el("i");i.style.width=(total?100*v/total:0)+"%";b.append(i);return b}
+function stats(cible,liste,total){$(cible).replaceChildren(...liste.map(([nom,v])=>{const d=el("div",null,"stat"),t=el("div");t.append(el("span",nom),el("strong",v+" / "+total));d.append(t,barre(v,total));return d}));if(!liste.length)$(cible).textContent="Aucune donnée."}
+async function api(url,method="GET",body){const o={method,headers:{Accept:"application/json"}};if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+const r=await fetch(url,o);if(!r.ok)throw new Error({400:"Demande refusée : vérifiez les champs ou le statut.",404:"Élément introuvable.",500:"Erreur serveur : vérifiez MySQL et les services."}[r.status]||"Erreur "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function executer(action){$("message").className="";try{if(action)await action();await charger()}catch(e){$("message").textContent=e.message;$("message").className="on"}}
+
+const I="/integration/api/employes",CH=["compte","acces","materiel"];let emps=[];
+const fait=e=>CH.filter(c=>e[c]).length;
+async function charger(){emps=await api(I);const prets=emps.filter(e=>fait(e)===3).length,total=emps.reduce((s,e)=>s+fait(e),0);
+kpis([[emps.length,"employés"],[prets,"prêts"],[emps.length-prets,"à terminer"],[emps.length?Math.round(100*total/(3*emps.length))+" %":"0 %","avancement global"]]);
+stats("taches",[["Comptes créés","compte"],["Accès ouverts","acces"],["Matériel remis","materiel"]].map(([n,c])=>[n,emps.filter(e=>e[c]).length]),emps.length);afficher()}
+function afficher(){const q=$("recherche").value.toLowerCase(),f=$("filtre").value,t=$("employes");t.replaceChildren();
+for(const e of emps.filter(e=>e.nom.toLowerCase().includes(q)&&(!f||(f==="pret")===(fait(e)===3)))){
+const cases=CH.map(c=>{const i=el("input");i.type="checkbox";i.checked=e[c];i.setAttribute("aria-label",c+" de "+e.nom);
+i.onchange=()=>{e[c]=i.checked;executer(()=>api(I+"/"+e.id,"PUT",{compte:e.compte,acces:e.acces,materiel:e.materiel}))};return i});
+ligne(t,[e.matricule,e.nom,e.poste,...cases,barre(fait(e),3)])}
+if(!t.rows.length)vide(t,"Aucun employé à afficher. Ils apparaissent après une embauche.")}
+$("recherche").oninput=$("filtre").onchange=afficher;
+
+executer();
+</script>
+</body>
+</html>

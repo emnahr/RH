@@ -3,157 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recrutement et intégration</title>
-<style>
-  :root { --fond:#eef2f1; --carte:#fff; --texte:#14282b; --bord:#c5d3d1; --action:#0b6b63; }
-  body { margin:0 auto; max-width:900px; padding:24px; background:var(--fond); color:var(--texte); font:16px/1.5 "Segoe UI", sans-serif; }
-  section { background:var(--carte); border:1px solid var(--bord); border-radius:6px; padding:16px; margin-bottom:20px; }
-  h1, h2 { margin:0 0 12px; }
-  input, select, button { font:inherit; padding:6px 8px; margin:2px; border:1px solid var(--bord); border-radius:4px; }
-  button { background:var(--action); border-color:var(--action); color:#fff; cursor:pointer; }
-  table { width:100%; border-collapse:collapse; margin-top:12px; }
-  th, td { text-align:left; padding:6px; border-bottom:1px solid var(--bord); }
-  #message { min-height:24px; font-weight:600; }
-  .large { overflow-x:auto; }
+<title>Recrutement</title>
+<style>:root{--accent:#0b6b63}
+:root{--fond:#f3f5f9;--carte:#fff;--texte:#172033;--doux:#5b657a;--bord:#dde2ec;--nuit:#172033}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--nuit);color:#fff;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 4vw;border-bottom:4px solid var(--accent)}
+header strong{font-size:18px}nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:#c6cde0;text-decoration:none;padding:6px 12px;border-radius:6px}nav a[aria-current]{background:var(--accent);color:#fff}
+main{max-width:1180px;margin:auto;padding:24px 4vw}h1{margin:0;font-size:28px}h2{margin:0 0 12px;font-size:17px}.sous{color:var(--doux);margin:2px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));background:var(--carte);border:1px solid var(--bord);border-radius:10px;margin-bottom:20px}
+.kpi{padding:16px 20px}.kpi b{display:block;font-size:34px;line-height:1.1;color:var(--accent)}.kpi span{color:var(--doux)}
+.panneau{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:18px;margin-bottom:20px;overflow-x:auto}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+input,select,button{font:inherit;padding:8px 11px;border:1px solid var(--bord);border-radius:6px;background:#fff;color:var(--texte)}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);color:#fff}button.second{background:#fff;color:var(--texte);border-color:var(--bord)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.ligne{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ligne input,.ligne select{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bord)}th{color:var(--doux);font-weight:600}
+.badge{padding:3px 10px;border-radius:99px;font-size:13px;white-space:nowrap}
+.RECUE{background:#e3edff;color:#1c4b9c}.ENTRETIEN{background:#fff0cc;color:#7a5200}.ACCEPTEE{background:#d9f4e3;color:#12663a}.REFUSEE{background:#fde2e2;color:#98232b}
+.barre{height:8px;background:var(--bord);border-radius:99px;overflow:hidden;min-width:90px}.barre i{display:block;height:100%;background:var(--accent)}
+.stat{margin-bottom:12px}.stat div:first-child{display:flex;justify-content:space-between}
+#message{display:none;background:#fde2e2;color:#98232b;padding:10px 14px;border-radius:6px}#message.on{display:block}.vide{color:var(--doux);text-align:center}
 </style>
 </head>
 <body>
-<h1>Recrutement et intégration</h1>
-<p id="message" role="status"></p>
-
-<section>
-  <h2>Offres</h2>
-  <input id="titre" placeholder="Titre du poste">
-  <input id="description" placeholder="Description">
-  <button id="ajouterOffre">Publier l'offre</button>
-</section>
-
-<section>
-  <h2>Nouvelle candidature</h2>
-  <select id="offre" aria-label="Offre"></select>
-  <input id="nom" placeholder="Nom complet">
-  <input id="email" type="email" placeholder="E-mail">
-  <button id="postuler">Enregistrer la candidature</button>
-</section>
-
-<section class="large">
-  <h2>Candidatures</h2>
-  <table><thead><tr><th>Candidat</th><th>Poste</th><th>Statut</th><th>Action</th></tr></thead><tbody id="candidatures"></tbody></table>
-</section>
-
-<section class="large">
-  <h2>Employés à intégrer</h2>
-  <table><thead><tr><th>Matricule</th><th>Nom</th><th>Compte</th><th>Accès</th><th>Matériel</th></tr></thead><tbody id="employes"></tbody></table>
-</section>
-
+<header><strong>Gestion RH</strong><nav><a href="http://localhost:8081/recrutement/" aria-current=page>Recrutement</a><a href="http://localhost:8081/integration/">Intégration</a><a href="http://localhost:8889/">Personnel (SOAP)</a></nav></header>
+<main>
+<h1>Recrutement</h1><p class="sous">Offres, candidatures et embauches.</p>
+<p id="message" role="alert"></p>
+<div class="kpis" id="kpis"></div>
+<div class="deux">
+<section class="panneau"><h2>Pipeline des candidatures</h2><div id="pipeline"></div></section>
+<div><section class="panneau"><h2>Publier une offre</h2><form id="fOffre" class="ligne"><input id="titre" placeholder="Titre du poste" required><input id="description" placeholder="Description"><button>Publier l'offre</button></form></section>
+<section class="panneau"><h2>Nouvelle candidature</h2><form id="fCand" class="ligne"><select id="offre" aria-label="Offre" required></select><input id="nom" placeholder="Nom complet" required><input id="email" type="email" placeholder="E-mail" required><button>Enregistrer</button></form></section></div>
+</div>
+<section class="panneau"><h2>Candidatures</h2><div class="ligne"><input id="recherche" type="search" placeholder="Rechercher un candidat"><select id="filtre" aria-label="Statut"><option value="">Tous les statuts</option><option>RECUE</option><option>ENTRETIEN</option><option>ACCEPTEE</option><option>REFUSEE</option></select></div>
+<table><thead><tr><th>Candidat</th><th>E-mail</th><th>Poste</th><th>Note</th><th>Statut</th><th>Action</th></tr></thead><tbody id="candidatures"></tbody></table></section>
+<section class="panneau"><h2>Offres publiées</h2><table><thead><tr><th>Poste</th><th>Description</th><th>Candidatures</th><th></th></tr></thead><tbody id="offres"></tbody></table></section>
+</main>
 <script>
-const R = "/recrutement/api";
-const I = "/integration/api";
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
+function el(tag,texte,classe){const n=document.createElement(tag);if(texte!=null)n.textContent=texte;if(classe)n.className=classe;return n}
+function ligne(corps,cellules){const tr=corps.insertRow();for(const c of cellules){const td=tr.insertCell();if(c instanceof Node)td.append(c);else td.textContent=c??""}}
+function vide(corps,texte){const td=corps.insertRow().insertCell();td.colSpan=8;td.className="vide";td.textContent=texte}
+function kpis(liste){$("kpis").replaceChildren(...liste.map(([v,l])=>{const d=el("div",null,"kpi");d.append(el("b",v),el("span",l));return d}))}
+function barre(v,total){const b=el("div",null,"barre"),i=el("i");i.style.width=(total?100*v/total:0)+"%";b.append(i);return b}
+function stats(cible,liste,total){$(cible).replaceChildren(...liste.map(([nom,v])=>{const d=el("div",null,"stat"),t=el("div");t.append(el("span",nom),el("strong",v+" / "+total));d.append(t,barre(v,total));return d}));if(!liste.length)$(cible).textContent="Aucune donnée."}
+async function api(url,method="GET",body){const o={method,headers:{Accept:"application/json"}};if(body){o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body)}
+const r=await fetch(url,o);if(!r.ok)throw new Error({400:"Demande refusée : vérifiez les champs ou le statut.",404:"Élément introuvable.",500:"Erreur serveur : vérifiez MySQL et les services."}[r.status]||"Erreur "+r.status);const t=await r.text();return t?JSON.parse(t):null}
+async function executer(action){$("message").className="";try{if(action)await action();await charger()}catch(e){$("message").textContent=e.message;$("message").className="on"}}
 
-async function api(url, method = "GET", body) {
-  const options = { method, headers: { Accept: "application/json" } };
-  if (body) {
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
-  }
-  const reponse = await fetch(url, options);
-  if (!reponse.ok) {
-    const messages = { 400: "Demande refusée : vérifiez les champs ou le statut.", 404: "Élément introuvable.", 500: "Erreur serveur : vérifiez MySQL, le service SOAP et integration." };
-    throw new Error(messages[reponse.status] || "Erreur " + reponse.status);
-  }
-  const texte = await reponse.text();
-  return texte ? JSON.parse(texte) : null;
-}
+const R="/recrutement/api";let offres=[],cands=[];
+function bouton(t,action,classe){const b=el("button",t,classe);b.onclick=()=>{b.disabled=true;executer(action).finally(()=>b.disabled=false)};return b}
+async function charger(){[offres,cands]=await Promise.all([api(R+"/offres"),api(R+"/candidatures")]);
+const n=s=>cands.filter(c=>c.statut===s).length;
+kpis([[offres.length,"offres publiées"],[cands.length,"candidatures"],[n("ENTRETIEN"),"en attente de décision"],[n("ACCEPTEE"),"embauches"]]);
+stats("pipeline",[["Reçues",n("RECUE")],["Entretien",n("ENTRETIEN")],["Acceptées",n("ACCEPTEE")],["Refusées",n("REFUSEE")]],cands.length);
+const choix=$("offre").value;$("offre").replaceChildren(...offres.map(o=>new Option(o.titre,o.id)));if(choix)$("offre").value=choix;
+$("offres").replaceChildren();for(const o of offres){const nb=cands.filter(c=>c.offreId===o.id).length;
+ligne($("offres"),[o.titre,o.description,nb,nb?"":bouton("Supprimer",()=>api(R+"/offres/"+o.id,"DELETE"),"second")])}
+if(!offres.length)vide($("offres"),"Publiez une première offre.");afficher()}
+function actions(c){const d=el("div",null,"ligne"),u=R+"/candidatures/"+c.id;
+if(c.statut==="RECUE"){const i=el("input");i.type="number";i.min=0;i.max=20;i.placeholder="/20";i.setAttribute("aria-label","Note de "+c.nom);
+d.append(i,bouton("Noter",async()=>{const v=Number(i.value);if(i.value===""||!Number.isInteger(v)||v<0||v>20)throw new Error("La note doit être un entier de 0 à 20.");await api(u,"PUT",{statut:"ENTRETIEN",noteEntretien:v})}))}
+if(c.statut==="ENTRETIEN")d.append(bouton("Embaucher",()=>api(u+"/embauche","POST")));
+if(c.statut==="RECUE"||c.statut==="ENTRETIEN")d.append(bouton("Refuser",()=>api(u,"PUT",{statut:"REFUSEE"}),"second"));return d}
+function afficher(){const q=$("recherche").value.toLowerCase(),s=$("filtre").value,t=$("candidatures");t.replaceChildren();
+for(const c of cands.filter(c=>(!s||c.statut===s)&&c.nom.toLowerCase().includes(q)))ligne(t,[c.nom,c.email,offres.find(o=>o.id===c.offreId)?.titre,c.noteEntretien==null?"":c.noteEntretien+"/20",el("span",c.statut,"badge "+c.statut),actions(c)]);
+if(!t.rows.length)vide(t,"Aucune candidature à afficher.")}
+$("recherche").oninput=$("filtre").onchange=afficher;
+$("fOffre").onsubmit=e=>{e.preventDefault();executer(async()=>{await api(R+"/offres","POST",{titre:$("titre").value,description:$("description").value});e.target.reset()})};
+$("fCand").onsubmit=e=>{e.preventDefault();executer(async()=>{await api(R+"/candidatures","POST",{offreId:Number($("offre").value),nom:$("nom").value.trim(),email:$("email").value.trim()});e.target.reset()})};
 
-// textContent : les saisies ne sont jamais lues comme du HTML
-function cellule(ligne, contenu) {
-  const td = ligne.insertCell();
-  if (contenu instanceof Node) td.appendChild(contenu);
-  else td.textContent = contenu;
-  return td;
-}
-
-function bouton(libelle, action) {
-  const b = document.createElement("button");
-  b.textContent = libelle;
-  b.onclick = () => executer(action);
-  return b;
-}
-
-async function charger() {
-  const offres = await api(R + "/offres");
-  const choix = $("offre").value;
-  $("offre").replaceChildren(...offres.map(o => new Option(o.titre, o.id)));
-  if (choix) $("offre").value = choix;
-  const titres = Object.fromEntries(offres.map(o => [o.id, o.titre]));
-
-  const candidatures = await api(R + "/candidatures");
-  $("candidatures").replaceChildren();
-  for (const c of candidatures) {
-    const ligne = $("candidatures").insertRow();
-    cellule(ligne, c.nom);
-    cellule(ligne, titres[c.offreId] || "");
-    cellule(ligne, c.statut);
-    const actions = cellule(ligne, "");
-    if (c.statut === "RECUE") {
-      actions.appendChild(bouton("Noter l'entretien", async () => {
-        const note = prompt("Note de l'entretien sur 20");
-        if (note === null) return;
-        const valeur = Number(note);
-        if (!Number.isInteger(valeur) || valeur < 0 || valeur > 20) throw new Error("La note doit être un entier de 0 à 20.");
-        await api(R + "/candidatures/" + c.id, "PUT", { statut: "ENTRETIEN", noteEntretien: valeur });
-      }));
-    }
-    if (c.statut === "ENTRETIEN") {
-      actions.appendChild(bouton("Embaucher", () => api(R + "/candidatures/" + c.id + "/embauche", "POST")));
-      actions.appendChild(bouton("Refuser", () => api(R + "/candidatures/" + c.id, "PUT", { statut: "REFUSEE" })));
-    }
-  }
-
-  const employes = await api(I + "/employes");
-  $("employes").replaceChildren();
-  for (const e of employes) {
-    const ligne = $("employes").insertRow();
-    cellule(ligne, e.matricule);
-    cellule(ligne, e.nom);
-    for (const champ of ["compte", "acces", "materiel"]) {
-      const caseACocher = document.createElement("input");
-      caseACocher.type = "checkbox";
-      caseACocher.checked = e[champ];
-      caseACocher.setAttribute("aria-label", champ + " de " + e.nom);
-      caseACocher.onchange = () => {
-        e[champ] = caseACocher.checked;
-        executer(() => api(I + "/employes/" + e.id, "PUT", { compte: e.compte, acces: e.acces, materiel: e.materiel }));
-      };
-      cellule(ligne, caseACocher);
-    }
-  }
-}
-
-async function executer(action) {
-  $("message").textContent = "";
-  try {
-    await action();
-    await charger();
-  } catch (erreur) {
-    $("message").textContent = erreur.message;
-  }
-}
-
-$("ajouterOffre").onclick = () => executer(async () => {
-  await api(R + "/offres", "POST", { titre: $("titre").value, description: $("description").value });
-  $("titre").value = $("description").value = "";
-});
-
-$("postuler").onclick = () => executer(async () => {
-  const nom = $("nom").value.trim(), email = $("email").value.trim();
-  if (!nom || !email || !$("offre").value) throw new Error("Choisissez une offre et remplissez le nom et l'e-mail.");
-  await api(R + "/candidatures", "POST", { offreId: Number($("offre").value), nom, email });
-  $("nom").value = $("email").value = "";
-});
-
-executer(async () => {});
+executer();
 </script>
 </body>
 </html>
